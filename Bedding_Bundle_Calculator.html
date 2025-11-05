@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedding Bundle Commission Calculator</title>
+<style>
+  :root{
+    --bg:#f6f6f6;
+    --card:#ffffff;
+    --ink:#111111;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --accent:#111111;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .wrap{width:100%; max-width:960px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:0 8px 24px rgba(0,0,0,.06); overflow:hidden}
+  .hd{padding:28px 28px 0 28px; background:linear-gradient(#fafafa,#fff)}
+  h1{margin:0; font-size:26px; letter-spacing:-.02em}
+  .sub{margin:8px 0 0; color:var(--muted); font-size:14px}
+  .body{padding:28px; display:grid; gap:22px}
+  label{font-size:14px; color:#374151; font-weight:600}
+  .row{display:grid; gap:12px}
+  @media (min-width:900px){.row.three{grid-template-columns:1fr 220px 120px}}
+  @media (min-width:900px){.row.two{grid-template-columns:1fr 220px}}
+  select,input[type="text"],input[type="number"]{
+    height:44px; width:100%; border-radius:12px; border:1px solid var(--line); padding:0 14px; background:#fff; outline:none;
+  }
+  select:focus,input:focus{box-shadow:0 0 0 6px rgba(0,0,0,.05)}
+  input[type="number"]{text-align:right}
+  .hint{color:var(--muted); font-size:12px}
+  .stats{display:grid; gap:14px}
+  @media (min-width:780px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{border:1px solid var(--line); border-radius:14px; background:#fff; padding:14px}
+  .stat .k{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .stat .v{margin-top:6px; font-size:22px; font-weight:600}
+  .stat.em{border-color:#111}
+  .actions{display:flex; gap:10px; padding-top:6px; flex-wrap:wrap}
+  button{height:42px; padding:0 16px; border-radius:12px; border:1px solid var(--line); background:#fff; font-weight:600}
+  .primary{background:var(--accent); color:#fff; border-color:#000}
+  .footer{display:flex; justify-content:space-between; padding:16px 28px; background:#fafafa; border-top:1px solid var(--line); color:var(--muted); font-size:12px}
+  .pill{display:inline-block; border:1px solid var(--line); padding:4px 8px; border-radius:999px; font-size:12px; color:#374151}
+  .grid{display:grid; gap:12px}
+  .micro{font-size:11px; color:#6b7280}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Bedding Bundle Commission Calculator">
+      <div class="hd">
+        <h1>Bedding Bundle Commission Calculator</h1>
+        <p class="sub">6% commission on retail + eligible SPIFFs • Now with quantities</p>
+      </div>
+      <div class="body">
+        <div class="row">
+          <span class="pill">Step 1 · Select SKUs, enter retail and quantity</span>
+        </div>
+
+        <div class="row three">
+          <div class="grid">
+            <label for="pillSel">Pillow (select SKU)</label>
+            <select id="pillSel">
+              <option value="">— None —</option>
+            </select>
+            <div class="hint" id="pillHint">SPIFF (per unit): $0.00</div>
+          </div>
+          <div class="grid">
+            <label for="pillRetail">Pillow retail (per unit $)</label>
+            <input id="pillRetail" type="text" inputmode="decimal" placeholder="e.g. 179.99">
+          </div>
+          <div class="grid">
+            <label for="pillQty">Qty</label>
+            <input id="pillQty" type="number" min="0" step="1" value="1">
+            <div class="micro" id="pillLine">$0.00 line ($0.00 SPIFF)</div>
+          </div>
+        </div>
+
+        <div class="row three">
+          <div class="grid">
+            <label for="protSel">Protector (select SKU)</label>
+            <select id="protSel">
+              <option value="">— None —</option>
+            </select>
+            <div class="hint" id="protHint">SPIFF (per unit): $0.00</div>
+          </div>
+          <div class="grid">
+            <label for="protRetail">Protector retail (per unit $)</label>
+            <input id="protRetail" type="text" inputmode="decimal" placeholder="e.g. 119.99">
+          </div>
+          <div class="grid">
+            <label for="protQty">Qty</label>
+            <input id="protQty" type="number" min="0" step="1" value="1">
+            <div class="micro" id="protLine">$0.00 line ($0.00 SPIFF)</div>
+          </div>
+        </div>
+
+        <div class="row two">
+          <div class="grid">
+            <label for="sheetsRetail">Sheets retail ($)</label>
+            <input id="sheetsRetail" type="text" inputmode="decimal" placeholder="e.g. 149.99">
+            <div class="hint">Sheets have no SPIFF; they still earn 6% commission.</div>
+          </div>
+          <div class="grid">
+            <label for="sheetsQty">Sheets Qty</label>
+            <input id="sheetsQty" type="number" min="0" step="1" value="1">
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="pill">Step 2 · Totals</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Retail Subtotal</div><div id="retailOut" class="v">$0.00</div></div>
+          <div class="stat"><div class="k">6% Commission</div><div id="commOut" class="v">$0.00</div></div>
+          <div class="stat"><div class="k">SPIFFs (Pillow + Protector)</div><div id="spiffOut" class="v">$0.00</div></div>
+          <div class="stat em"><div class="k">Total Earnings</div><div id="totalOut" class="v">$0.00</div></div>
+        </div>
+        <div class="hint" id="rateOut">Effective rate: 0.0% of retail</div>
+
+        <div class="actions">
+          <button class="primary" id="resetBtn">Reset</button>
+          <button id="copyBtn">Copy Summary</button>
+          <button id="printBtn">Print / Save PDF</button>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Bedding Bundle Spiff Program • 6% + SPIFFs</span><span>v1.1 (offline)</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // Data -----------------------------------------------------------------
+  const PILLOWS = [
+    ["5620048","SS ST DWNALT FR SIDE/PLW",0],
+    ["5620049","SS ST DWNALT BACK/PLW",0],
+    ["5620050","SS ST DWNALT PL STMC/PLW",0],
+    ["5620051","K ST DWNALT FR SIDE/PLW",0],
+    ["5620052","K ST DWNALT BACK/PLW",0],
+    ["5620053","K ST DWNALT PL STMC/PLW",0],
+    ["5970012","SS US HARMNY LO STM/BK/P",5],
+    ["5970013","SS US HARMNY MD BACK/PLW",5],
+    ["5970014","SS US HARMNY HI SIDE/PLW",5],
+    ["5970015","SS US HRMCOL LO STM/BK/P",10],
+    ["5970016","SS US HRMCOL MD BACK/PLW",10],
+    ["5970017","SS US HRMCOL HI SIDE/PLW",10],
+    ["5970018","K US ULTGEL STM/BK/P",10],
+    ["5970019","Q US ULTGEL STMC/PLW",10],
+    ["5970020","K US ULGELC SIDE/PLW",10],
+    ["5970021","Q US ULGELC SIDE/PLW",10],
+    ["1710827","Q TR ADPPRA PLW",10],
+    ["1710828","K TR ADPPRA PLW",10],
+    ["1710829","Q TR PRO LO PLW",10],
+    ["1710831","Q TR PRO HI PLW",10],
+    ["1710833","Q TR BRZ LO PLW",10],
+    ["1710835","Q TR BRZ HI PLW",10],
+    ["1710836","K TR BRZ HI PLW",10],
+    ["3360124","GM FLOW1 PLW",10],
+    ["3360125","GM FLOW2 PLW",10],
+    ["3360126","GM FLOW3 PLW",10],
+    ["3360127","GM STORM 1.0 PLW",10],
+    ["3360128","GM STORM 2.0 PLW",10],
+    ["3360129","GM STORM 3.0 PLW",10],
+    ["6240054","SS PW HRMONY LO 5.5\" PLW",10],
+    ["6240055","SS PW HRMONY MD 6.5\" PLW",10],
+    ["6240056","SS PW HRMONY HI 7.5\" PLW",10],
+    ["6240110","K PW HRMONY HI 7.5\" PLW",10],
+    ["6240111","K PW HRMONY MD 6.5\" PLW",10],
+    ["6240112","K PW HRMONY LO 5\" PLW",10],
+    ["5620054","SS ST DWNARN SIDE/PLW",10],
+    ["5620055","SS ST DWNARN BACK/PLW",10],
+    ["5620056","SS ST DWNARN STMC/PLW",10],
+    ["5620057","K ST DWNARN SIDE/PLW",10],
+    ["5620058","K ST DWNARN BACK/PLW",10],
+    ["5620059","K ST DWNARN STMC/PLW",10],
+    ["5620060","SS ST DOWN 30% SIDE/PLW",10],
+    ["5620061","SS ST DOWN 30% BACK/PLW",10],
+    ["5620062","SS ST DOWN 30% STMC/PLW",10],
+    ["5620063","K ST DOWN 30% SIDE/PLW",10],
+    ["5620064","K ST DOWN 30% BACK/PLW",10],
+    ["5620065","K ST DOWN 30% STMC/PLW",10],
+  ];
+  const PROTECTORS = [
+    ["5550062","K FP BASICS MAT/PRTC",0],
+    ["5550064","Q FP BASICS MAT/PRTC",0],
+    ["5550066","F FP BASICS MAT/PRTC",0],
+    ["5550068","T FP BASICS MAT/PRTC",0],
+    ["5550070","TX FP BASICS MAT/PRTC",0],
+    ["5550072","CK FP BASICS MAT/PRTC",0],
+    ["5550078","K FP CMFORT MAT/PRTC",5],
+    ["5550080","Q FP CMFORT MAT/PRTC",5],
+    ["5550082","F FP CMFORT MAT/PRTC",5],
+    ["5550084","T FP CMFORT MAT/PRTC",5],
+    ["5550086","TX FP CMFORT MAT/PRTC",5],
+    ["5550088","CK FP CMFORT MAT/PRTC",5],
+    ["5550090","FK FP CMFORT MAT/PRTC",5],
+    ["5550092","K FP COOLCT MAT/PRTC",10],
+    ["5550094","Q FP COOLCT MAT/PRTC",10],
+    ["5550096","F FP COOLCT MAT/PRTC",10],
+    ["5550098","T FP COOLCT MAT/PRTC",10],
+    ["5550100","TX FP COOLCT MAT/PRTC",10],
+    ["5550102","CK FP COOLCT MAT/PRTC",10],
+    ["5550104","K FP ULTRA MAT/PRTC",10],
+    ["5550106","Q FP ULTRA MAT/PRTC",10],
+    ["5550108","F FP ULTRA MAT/PRTC",10],
+    ["5550110","T FP ULTRA MAT/PRTC",10],
+    ["5550112","TX FP ULTRA MAT/PRTC",10],
+    ["5550114","CK FP ULTRA MAT/PRTC",10],
+    ["3360143","Q GM RRIPRO MAT/PRTC",0],
+    ["3360144","K GM RRIPRO MAT/PRTC",0],
+    ["3360145","F GM RRIPRO MAT/PRTC",0],
+    ["3360146","T GM RRIPRO MAT/PRTC",0],
+    ["3360147","TX GM RRIPRO MAT/PRTC",0],
+    ["3360148","Q GM RRSWCK MAT/PRTC",5],
+    ["3360149","K GM RRSWCK MAT/PRTC",5],
+    ["3360150","F GM RRSWCK MAT/PRTC",5],
+    ["3360151","T GM RRSWCK MAT/PRTC",5],
+    ["3360152","TX GM RRSWCK MAT/PRTC",5],
+    ["3360153","FK GM RRSWCK MAT/PRTC",5],
+    ["3360154","CK GM RRSWCK MAT/PRTC",5],
+    ["3360008","T GM DRITEC MAT/PRTC",10],
+    ["3360009","TX GM DRITEC MAT/PRTC",10],
+    ["3360010","F GM DRITEC MAT/PRTC",10],
+    ["3360012","Q GM DRITEC MAT/PRTC",10],
+    ["3360014","K GM DRITEC MAT/PRTC",10],
+    ["3360070","K GM VERTEX MAT/PRTC",10],
+    ["3360072","Q GM VERTEX MAT/PRTC",10],
+    ["3360074","TX GM VERTEX MAT/PRTC",10],
+    ["3360075","F GM VERTEX MAT/PRTC",10],
+    ["3360076","T GM VERTEX MAT/PRTC",10],
+    ["1710059","Q TR TEMPRO MAT/PRTC",10],
+    ["1710060","K TR TEMPRO MAT/PRTC",10],
+    ["1710061","TX TR TEMPRO MAT/PRTC",10],
+    ["1710062","F TR TEMPRO MAT/PRTC",10],
+    ["1710063","T TR TEMPRO MAT/PRTC",10],
+    ["1710064","Q TR TEMPBR MAT/PRTC",10],
+    ["1710065","K TR TEMPBR MAT/PRTC",10],
+    ["1710066","TX TR TEMPBR MAT/PRTC",10],
+    ["1710067","F TR TEMPBR MAT/PRTC",10],
+    ["1710068","T TR TEMPBR MAT/PRTC",10],
+  ];
+
+  // Helpers ---------------------------------------------------------------
+  const fmt = n => n.toLocaleString(undefined,{style:"currency",currency:"USD"});
+  const money = s => {
+    const v = Number(String(s).replace(/[^0-9.\-]/g,''));
+    return isFinite(v) ? v : 0;
+  };
+  const int = s => {
+    const v = parseInt(String(s).replace(/[^0-9\-]/g,''), 10);
+    return isFinite(v) && v >= 0 ? v : 0;
+  };
+
+  // DOM -------------------------------------------------------------------
+  const pillSel = document.getElementById('pillSel');
+  const protSel = document.getElementById('protSel');
+  const pillRetail = document.getElementById('pillRetail');
+  const protRetail = document.getElementById('protRetail');
+  const sheetsRetail = document.getElementById('sheetsRetail');
+  const pillQty = document.getElementById('pillQty');
+  const protQty = document.getElementById('protQty');
+  const sheetsQty = document.getElementById('sheetsQty');
+  const pillHint = document.getElementById('pillHint');
+  const protHint = document.getElementById('protHint');
+  const pillLine = document.getElementById('pillLine');
+  const protLine = document.getElementById('protLine');
+  const retailOut = document.getElementById('retailOut');
+  const commOut = document.getElementById('commOut');
+  const spiffOut = document.getElementById('spiffOut');
+  const totalOut = document.getElementById('totalOut');
+  const rateOut = document.getElementById('rateOut');
+  const resetBtn = document.getElementById('resetBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const printBtn = document.getElementById('printBtn');
+
+  // Populate selects
+  function addOptions(sel, arr){
+    arr.forEach(([sku, label, spiff]) => {
+      const opt = document.createElement('option');
+      opt.value = sku;
+      opt.textContent = `${sku} — ${label} (SPIFF ${fmt(spiff)})`;
+      sel.appendChild(opt);
+    });
+  }
+  addOptions(pillSel, PILLOWS);
+  addOptions(protSel, PROTECTORS);
+
+  function currentRow(sel, list){
+    const sku = sel.value;
+    return list.find(r => r[0] === sku) || null;
+  }
+  function currentSpiff(sel, list){
+    const row = currentRow(sel, list);
+    return row ? Number(row[2]) : 0;
+  }
+
+  function updateHints(){
+    pillHint.textContent = `SPIFF (per unit): ${fmt(currentSpiff(pillSel,PILLOWS))}`;
+    protHint.textContent = `SPIFF (per unit): ${fmt(currentSpiff(protSel,PROTECTORS))}`;
+  }
+
+  function calc(){
+    updateHints();
+
+    const pQty = int(pillQty.value);
+    const prQty = int(protQty.value);
+    const sQty = int(sheetsQty.value);
+
+    const pUnit = money(pillRetail.value);
+    const prUnit = money(protRetail.value);
+    const sUnit = money(sheetsRetail.value);
+
+    const pLine = pUnit * pQty;
+    const prLine = prUnit * prQty;
+    const sLine = sUnit * sQty;
+
+    const pSpiff = currentSpiff(pillSel,PILLOWS) * pQty;
+    const prSpiff = currentSpiff(protSel,PROTECTORS) * prQty;
+
+    pillLine.textContent = `${fmt(pLine)} line (${fmt(pSpiff)} SPIFF)`;
+    protLine.textContent = `${fmt(prLine)} line (${fmt(prSpiff)} SPIFF)`;
+
+    const retail = pLine + prLine + sLine;
+    const commission = retail * 0.06;
+    const spiffs = pSpiff + prSpiff;
+    const total = commission + spiffs;
+
+    retailOut.textContent = fmt(retail);
+    commOut.textContent = fmt(commission);
+    spiffOut.textContent = fmt(spiffs);
+    totalOut.textContent = fmt(total);
+    rateOut.textContent = `Effective rate: ${retail>0 ? (total/retail*100).toFixed(1) : '0.0'}% of retail`;
+  }
+
+  // Events
+  [pillSel, protSel, pillRetail, protRetail, sheetsRetail, pillQty, protQty, sheetsQty].forEach(el => {
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    pillSel.value = '';
+    protSel.value = '';
+    pillRetail.value = '';
+    protRetail.value = '';
+    sheetsRetail.value = '';
+    pillQty.value = '1';
+    protQty.value = '1';
+    sheetsQty.value = '1';
+    calc();
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    const text = [
+      'Bedding Bundle Summary',
+      `Pillow: ${pillSel.value || 'None'}  Unit ${fmt(money(pillRetail.value))}  Qty ${int(pillQty.value)}  SPIFF/unit ${pillHint.textContent.replace('SPIFF (per unit): ','')}`,
+      `Protector: ${protSel.value || 'None'}  Unit ${fmt(money(protRetail.value))}  Qty ${int(protQty.value)}  SPIFF/unit ${protHint.textContent.replace('SPIFF (per unit): ','')}`,
+      `Sheets: Unit ${fmt(money(sheetsRetail.value))}  Qty ${int(sheetsQty.value)}`,
+      `Retail Subtotal: ${retailOut.textContent}`,
+      `6% Commission: ${commOut.textContent}`,
+      `Total SPIFFs: ${spiffOut.textContent}`,
+      `TOTAL EARNINGS: ${totalOut.textContent}`,
+    ].join('\n');
+    try { await navigator.clipboard.writeText(text); } catch(e) {}
+  });
+
+  printBtn.addEventListener('click', () => window.print());
+
+  // init
+  calc();
+})();
+</script>
+</body>
+</html>
